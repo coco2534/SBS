@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Billing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1em;
+        }
+
+        .login-section {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 300px;
+            text-align: center;
+        }
+
+        .login-card h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .main-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .nav-tab {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .nav-tab:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #eee;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-card.discount::before {
+            content: 'SALE!';
+            position: absolute;
+            top: 15px;
+            right: -30px;
+            background: #ff4757;
+            color: white;
+            padding: 5px 40px;
+            transform: rotate(45deg);
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .product-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: #999;
+            margin-right: 10px;
+        }
+
+        .discounted-price {
+            color: #e53e3e;
+        }
+
+        .discount-badge {
+            background: #48bb78;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .stock-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stock-bar {
+            flex: 1;
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .stock-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .stock-high { background: #48bb78; }
+        .stock-medium { background: #ed8936; }
+        .stock-low { background: #e53e3e; }
+
+        .perishability {
+            display: flex;
+            gap: 2px;
+        }
+
+        .perishability-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .perishability-dot.filled { background: #ed8936; }
+        .perishability-dot.empty { background: #eee; }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .quantity-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .quantity-input {
+            width: 80px;
+            text-align: center;
+            margin: 0;
+        }
+
+        .cart {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-total {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .admin-form {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .sales-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sales-table th,
+        .sales-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sales-table th {
+            background: #f7fafc;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .hidden { display: none; }
+
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            color: #2f855a;
+            border: 1px solid #9ae6b4;
+        }
+
+        .alert-error {
+            background: #fed7d7;
+            color: #c53030;
+            border: 1px solid #feb2b2;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '';
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            width: auto;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .login-section {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .login-card {
+                width: 90%;
+                max-width: 400px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 Smart Billing System</h1>
+            <p>Dynamic Pricing • Inventory Management • Smart Analytics</p>
+            <button id="logoutBtn" class="logout-btn hidden">Logout</button>
+        </div>
+
+        <!-- Login Section -->
+        <div id="loginSection" class="login-section">
+            <div class="login-card">
+                <h3>👨‍💼 Admin Login</h3>
+                <input type="text" id="adminUsername" placeholder="Username">
+                <input type="password" id="adminPassword" placeholder="Password">
+                <button onclick="login('admin')">Login as Admin</button>
+            </div>
+            <div class="login-card">
+                <h3>🛍️ Public Access</h3>
+                <input type="text" id="publicUsername" placeholder="Username">
+                <input type="password" id="publicPassword" placeholder="Password">
+                <button onclick="login('public')">Login as Customer</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div id="mainContent" class="main-content">
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="products">🛍️ Products</button>
+                <button class="nav-tab" data-tab="cart" id="cartTab">🛒 Cart (<span id="cartCount">0</span>)</button>
+                <button class="nav-tab admin-only hidden" data-tab="manage">⚙️ Manage Products</button>
+                <button class="nav-tab admin-only hidden" data-tab="sales">📊 Sales Reports</button>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="products" class="tab-content active">
+                <h2>Available Products</h2>
+                <div id="productsGrid" class="products-grid">
+                    <!-- Products will be loaded here -->
+                    <div class="loading">Loading products...</div>
+                </div>
+                <!-- Debug info -->
+                <div id="debugInfo" style="margin-top: 20px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+                    <h3>Debug Information</h3>
+                    <div id="apiStatus">API Status: Checking...</div>
+                    <div id="productsCount">Products Count: 0</div>
+                </div>
+            </div>
+
+            <!-- Cart Tab -->
+            <div id="cart" class="tab-content">
+                <h2>Shopping Cart</h2>
+                <div id="cartItems" class="cart">
+                    <p style="text-align: center; color: #666; padding: 40px;">Your cart is empty</p>
+                </div>
+            </div>
+
+            <!-- Manage Products Tab (Admin Only) -->
+            <div id="manage" class="tab-content">
+                <h2>Manage Products</h2>
+                
+                <!-- Add Product Form -->
+                <div class="admin-form">
+                    <h3>Add New Product</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product Name</label>
+                            <input type="text" id="newProductName" placeholder="Enter product name">
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="newProductQuantity" placeholder="Enter quantity" min="1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Price (Rs)</label>
+                            <input type="number" id="newProductPrice" placeholder="Enter price" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Manufacturing Date</label>
+                            <input type="date" id="newProductMfgDate">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Days to Expiry</label>
+                            <input type="number" id="newProductExpiry" placeholder="Enter days to expiry" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Perishability (1-10)</label>
+                            <input type="number" id="newProductPerish" placeholder="Enter perishability" min="1" max="10">
+                        </div>
+                    </div>
+                    <button onclick="addProduct()">Add Product</button>
+                </div>
+
+                <!-- Products Management -->
+                <div id="manageProductsGrid" class="products-grid">
+                    <div class="loading">Loading products...</div>
+                </div>
+            </div>
+
+            <!-- Sales Reports Tab (Admin Only) -->
+            <div id="sales" class="tab-content">
+                <h2>Sales Reports</h2>
+                <div id="salesSummary" class="cart-total">
+                    <div class="loading">Loading sales data...</div>
+                </div>
+                <table class="sales-table" id="salesTable">
+                    <thead>
+                        <tr>
+                            <th>Sale ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Items</th>
+                            <th>Total Amount</th>
+                            <th>Savings</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let products = [];
+        let cart = [];
+
+        // API Base URL
+        const API_BASE = 'http://localhost:8080';
+        
+        // Initialize products array
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, initializing app...');
+            // Check if we're already logged in (for testing)
+            if (!currentUser) {
+                document.getElementById('loginSection').style.display = 'flex';
+                document.getElementById('mainContent').style.display = 'none';
+            } else {
+                loadProducts();
+            }
+        });
+
+        // Initialize the application
+        async function init() {
+            console.log('DOM fully loaded, initializing application...');
+            await loadProducts();
+            setupEventListeners();
+            
+            // For testing: Try to load products directly
+            console.log('Testing direct product loading...');
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Tab navigation
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+            });
+
+            // Logout button
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+        }
+
+        // Login function
+        async function login(role) {
+            const username = role === 'admin' ? 
+                document.getElementById('adminUsername').value : 
+                document.getElementById('publicUsername').value;
+            
+            const password = role === 'admin' ? 
+                document.getElementById('adminPassword').value : 
+                document.getElementById('publicPassword').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    currentUser = data;
+                    console.log('Login successful, user:', currentUser);
+                    
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById('mainContent').style.display = 'block';
+                    document.getElementById('logoutBtn').classList.remove('hidden');
+                    
+                    if (data.role === 'admin') {
+                        console.log('Admin user detected, showing admin features');
+                        document.querySelectorAll('.admin-only').forEach(el => {
+                            el.classList.remove('hidden');
+                        });
+                        await loadSalesData();
+                    }
+                    
+                    console.log('Calling loadProducts after successful login');
+                    await loadProducts();
+                    showAlert('Login successful!', 'success');
+                    
+                    // Force switch to products tab to ensure visibility
+                    console.log('Forcing switch to products tab');
+                    switchTab('products');
+                } else {
+                    showAlert('Invalid credentials!', 'error');
+                }
+            } catch (error) {
+                showAlert('Login failed. Please try again.', 'error');
+                console.error('Login error:', error);
+            }
+        }
+
+        // Logout function
+        function logout() {
+            currentUser = null;
+            cart = [];
+            
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('logoutBtn').classList.add('hidden');
+            
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.classList.add('hidden');
+            });
+            
+            // Reset tabs
+            switchTab('products');
+            updateCartDisplay();
+        }
+
+        // Switch between tabs
+        function switchTab(tabName) {
+            console.log('Switching to tab:', tabName);
+            // Update tab buttons
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            const tabButton = document.querySelector(`[data-tab="${tabName}"]`);
+            console.log('Tab button:', tabButton);
+            tabButton.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            const tabContent = document.getElementById(tabName);
+            console.log('Tab content element:', tabContent);
+            tabContent.classList.add('active');
+
+            // Load data based on tab
+            if (tabName === 'products') {
+                console.log('Loading products for products tab');
+                loadProducts();
+            } else if (tabName === 'manage' && currentUser?.role === 'admin') {
+                loadManageProducts();
+            } else if (tabName === 'sales' && currentUser?.role === 'admin') {
+                loadSalesData();
+            }
+        }
+
+        // Load products from API
+        async function loadProducts() {
+            try {
+                console.log('Fetching products from:', `${API_BASE}/api/products`);
+                document.getElementById('apiStatus').textContent = 'API Status: Connecting...';
+                
+                const response = await fetch(`${API_BASE}/api/products`);
+                console.log('Response status:', response.status);
+                document.getElementById('apiStatus').textContent = `API Status: ${response.status} ${response.statusText}`;
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Raw API response:', data);
+                
+                // Ensure products is always an array
+                products = Array.isArray(data) ? data : [];
+                console.log('Products array after processing:', products);
+                document.getElementById('productsCount').textContent = `Products Count: ${products.length}`;
+                
+                // Remove loading indicator
+                const loadingEl = document.querySelector('#productsGrid .loading');
+                if (loadingEl) {
+                    loadingEl.remove();
+                }
+                
+                renderProducts();
+                if (currentUser?.role === 'admin') {
+                    loadManageProducts();
+                }
+            } catch (error) {
+                console.error('Error loading products:', error);
+                document.getElementById('apiStatus').textContent = `API Status: Error - ${error.message}`;
+                showAlert('Failed to load products', 'error');
+                // Initialize empty products array on error
+                products = [];
+                renderProducts();
+            }
+        }
+
+        // Render products grid
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            console.log('Rendering products to grid:', grid);
+            console.log('Products array length:', products.length);
+            
+            if (!grid) {
+                console.error('Product grid element not found!');
+                return;
+            }
+            
+            if (!products || products.length === 0) {
+                console.log('No products to display');
+                grid.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">No products available</p>';
+                return;
+            }
+
+            console.log('Building product HTML');
+            let productHTML = '';
+            
+            try {
+                productHTML = products.map(product => {
+                    try {
+                        const discountedPrice = product.price * (1 - product.dynamic_discount / 100);
+                        const stockPercentage = Math.min((product.quantity / 100) * 100, 100);
+                        const stockLevel = product.quantity > 50 ? 'high' : product.quantity > 20 ? 'medium' : 'low';
+                        
+                        return `
+                            <div class="product-card ${product.dynamic_discount > 0 ? 'discount' : ''}">
+                                <div class="product-name">${product.name}</div>
+                                <div class="product-info">
+                                    <div class="info-row">
+                                        <span>Price:</span>
+                                        <div class="price">
+                                            ${product.dynamic_discount > 0 ? 
+                                                `<span class="original-price">Rs ${product.price.toFixed(2)}</span>
+                                                 <span class="discounted-price">Rs ${discountedPrice.toFixed(2)}</span>` :
+                                                `Rs ${product.price.toFixed(2)}`
+                                            }
+                                        </div>
+                                    </div>
+                                    ${product.dynamic_discount > 0 ? 
+                                        `<div class="info-row">
+                                            <span>Discount:</span>
+                                            <span class="discount-badge">${product.dynamic_discount}% OFF</span>
+                                        </div>` : ''
+                                    }
+                                    <div class="info-row">
+                                        <span>Stock:</span>
+                                        <div class="stock-indicator">
+                                            <span>${product.quantity} units</span>
+                                            <div class="stock-bar">
+                                                <div class="stock-fill stock-${stockLevel}" style="width: ${stockPercentage}%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="info-row">
+                                        <span>Expires:</span>
+                                        <span>${new Date(product.expiry_date).toLocaleDateString()}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span>Perishability:</span>
+                                        <div class="perishability">
+                                            ${Array.from({length: 10}, (_, i) => 
+                                                `<div class="perishability-dot ${i < product.perishability ? 'filled' : 'empty'}"></div>`
+                                            ).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        ${product.quantity > 0 && currentUser ? `
+                            <div class="quantity-selector">
+                                <button class="quantity-btn" onclick="updateQuantity(${product.id}, -1)">-</button>
+                                <input type="number" id="qty-${product.id}" class="quantity-input" value="1" min="1" max="${product.quantity}">
+                                <button class="quantity-btn" onclick="updateQuantity(${product.id}, 1)">+</button>
+                            </div>
+                            <button onclick="addToCart(${product.id})">Add to Cart</button>
+                        ` : product.quantity === 0 ? 
+                            '<button disabled style="background: #ccc;">Out of Stock</button>' :
+                            '<button disabled style="background: #ccc;">Login to Purchase</button>'
+                        }
+                    </div>
+                `;
+                    } catch (err) {
+                        console.error('Error rendering product:', err, product);
+                        return `<div class="product-card error"><div class="product-name">Error displaying product</div></div>`;
+                    }
+                }).join('');
+                
+                grid.innerHTML = productHTML;
+            } catch (err) {
+                console.error('Error in renderProducts:', err);
+                grid.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">Error displaying products</p>';
+                document.getElementById('apiStatus').textContent = 'Error: ' + err.message;
+            }
+        }
+
+        // Update quantity selector
+        function updateQuantity(productId, change) {
+            const input = document.getElementById(`qty-${productId}`);
+            const currentQty = parseInt(input.value);
+            const product = products.find(p => p.id === productId);
+            
+            const newQty = Math.max(1, Math.min(currentQty + change, product.quantity));
+            input.value = newQty;
+        }
+
+        // Add product to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const quantity = parseInt(document.getElementById(`qty-${productId}`).value);
+            
+            if (!product || quantity <= 0) return;
+            
+            const existingItem = cart.find(item => item.product_id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    product_id: productId,
+                    quantity: quantity,
+                    product: product
+                });
+            }
+            
+            updateCartDisplay();
+            showAlert(`Added ${quantity} ${product.name}(s) to cart!`, 'success');
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            document.getElementById('cartCount').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            const cartItems = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">Your cart is empty</p>';
+                return;
+            }
+            
+            let total = 0;
+            let totalSavings = 0;
+            
+            const itemsHtml = cart.map((item, index) => {
+                const originalPrice = item.product.price * item.quantity;
+                const discountAmount = originalPrice * (item.product.dynamic_discount / 100);
+                const finalPrice = originalPrice - discountAmount;
+                
+                total += finalPrice;
+                totalSavings += discountAmount;
+                
+                return `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${item.product.name}</strong><br>
+                            <small>Qty: ${item.quantity} × Rs ${item.product.price.toFixed(2)}</small>
+                            ${item.product.dynamic_discount > 0 ? 
+                                `<br><small style="color: #48bb78;">Discount: ${item.product.dynamic_discount}% (-Rs ${discountAmount.toFixed(2)})</small>` : ''
+                            }
+                        </div>
+                        <div style="text-align: right;">
+                            <div><strong>Rs ${finalPrice.toFixed(2)}</strong></div>
+                            <button onclick="removeFromCart(${index})" style="background: #e53e3e; padding: 5px 10px; font-size: 12px; margin-top: 5px;">Remove</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            cartItems.innerHTML = `
+                ${itemsHtml}
+                <div class="cart-total">
+                    ${totalSavings > 0 ? `<div style="color: #48bb78; margin-bottom: 10px;"><strong>Total Savings: Rs ${totalSavings.toFixed(2)}</strong></div>` : ''}
+                    <div style="font-size: 1.5em; margin-bottom: 20px;"><strong>Total: Rs ${total.toFixed(2)}</strong></div>
+                    <button onclick="checkout()" style="font-size: 18px; padding: 15px 30px;">Checkout</button>
+                </div>
+            `;
+        }
+
+        // Remove item from cart
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+            showAlert('Item removed from cart', 'success');
+        }
+
+        // Checkout function
+        async function checkout() {
+            if (cart.length === 0) {
+                showAlert('Cart is empty!', 'error');
+                return;
+            }
+            
+            try {
+                const checkoutData = {
+                    items: cart.map(item => ({
+                        product_id: item.product_id,
+                        quantity: item.quantity
+                    })),
+                    customer_name: currentUser?.username || 'Public User'
+                };
+                
+                const response = await fetch(`${API_BASE}/api/checkout`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(checkoutData)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    cart = [];
+                    updateCartDisplay();
+                    await loadProducts(); // Refresh inventory
+                    showAlert(`Purchase successful! Total: Rs ${result.total_amount.toFixed(2)}`, 'success');
+                    switchTab('products');
+                } else {
+                    const error = await response.json();
+                    showAlert(error.detail || 'Checkout failed', 'error');
+                }
+            } catch (error) {
+                console.error('Checkout error:', error);
+                showAlert('Checkout failed. Please try again.', 'error');
+            }
+        }
+
+        // Admin: Add new product
+        async function addProduct() {
+            const productData = {
+                name: document.getElementById('newProductName').value,
+                quantity: parseInt(document.getElementById('newProductQuantity').value),
+                price: parseFloat(document.getElementById('newProductPrice').value),
+                manufacturing_date: document.getElementById('newProductMfgDate').value,
+                days_to_expiry: parseInt(document.getElementById('newProductExpiry').value),
+                perishability: parseInt(document.getElementById('newProductPerish').value)
+            };
+            
+            // Validation
+            if (!productData.name || !productData.quantity || !productData.price || 
+                !productData.manufacturing_date || !productData.days_to_expiry || !productData.perishability) {
+                showAlert('Please fill in all fields', 'error');
+                return;
+            }
+            
+            if (productData.perishability < 1 || productData.perishability > 10) {
+                showAlert('Perishability must be between 1 and 10', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/products`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(productData)
+                });
+                
+                if (response.ok) {
+                    // Clear form
+                    document.getElementById('newProductName').value = '';
+                    document.getElementById('newProductQuantity').value = '';
+                    document.getElementById('newProductPrice').value = '';
+                    document.getElementById('newProductMfgDate').value = '';
+                    document.getElementById('newProductExpiry').value = '';
+                    document.getElementById('newProductPerish').value = '';
+                    
+                    await loadProducts();
+                    showAlert('Product added successfully!', 'success');
+                } else {
+                    const error = await response.json();
+                    showAlert(error.detail || 'Failed to add product', 'error');
+                }
+            } catch (error) {
+                console.error('Add product error:', error);
+                showAlert('Failed to add product. Please try again.', 'error');
+            }
+        }
+
+        // Load products for management
+        function loadManageProducts() {
+            const grid = document.getElementById('manageProductsGrid');
+            
+            if (products.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">No products available</p>';
+                return;
+            }
+            
+            grid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-info">
+                        <div class="info-row">
+                            <span>Quantity:</span>
+                            <input type="number" id="manage-qty-${product.id}" value="${product.quantity}" min="0" style="width: 80px; padding: 5px;">
+                        </div>
+                        <div class="info-row">
+                            <span>Price:</span>
+                            <input type="number" id="manage-price-${product.id}" value="${product.price}" step="0.01" min="0" style="width: 80px; padding: 5px;">
+                        </div>
+                        <div class="info-row">
+                            <span>Perishability:</span>
+                            <input type="number" id="manage-perish-${product.id}" value="${product.perishability}" min="1" max="10" style="width: 80px; padding: 5px;">
+                        </div>
+                        <div class="info-row">
+                            <span>Discount:</span>
+                            <span class="discount-badge">${product.dynamic_discount}%</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 15px;">
+                        <button onclick="updateProduct(${product.id})" style="flex: 1;">Update</button>
+                        <button onclick="deleteProduct(${product.id})" style="flex: 1; background: #e53e3e;">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update product
+        async function updateProduct(productId) {
+            const updateData = {
+                quantity: parseInt(document.getElementById(`manage-qty-${productId}`).value),
+                price: parseFloat(document.getElementById(`manage-price-${productId}`).value),
+                perishability: parseInt(document.getElementById(`manage-perish-${productId}`).value)
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/products/${productId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(updateData)
+                });
+                
+                if (response.ok) {
+                    await loadProducts();
+                    showAlert('Product updated successfully!', 'success');
+                } else {
+                    showAlert('Failed to update product', 'error');
+                }
+            } catch (error) {
+                console.error('Update product error:', error);
+                showAlert('Failed to update product. Please try again.', 'error');
+            }
+        }
+
+        // Delete product
+        async function deleteProduct(productId) {
+            if (!confirm('Are you sure you want to delete this product?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/products/${productId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    await loadProducts();
+                    showAlert('Product deleted successfully!', 'success');
+                } else {
+                    showAlert('Failed to delete product', 'error');
+                }
+            } catch (error) {
+                console.error('Delete product error:', error);
+                showAlert('Failed to delete product. Please try again.', 'error');
+            }
+        }
+
+        // Load sales data
+        async function loadSalesData() {
+            try {
+                const response = await fetch(`${API_BASE}/api/sales`);
+                const salesData = await response.json();
+                
+                renderSalesData(salesData);
+            } catch (error) {
+                console.error('Error loading sales data:', error);
+                showAlert('Failed to load sales data', 'error');
+            }
+        }
+
+        // Render sales data
+        function renderSalesData(salesData) {
+            const summary = document.getElementById('salesSummary');
+            const tableBody = document.getElementById('salesTableBody');
+            
+            if (salesData.length === 0) {
+                summary.innerHTML = '<p style="color: #666;">No sales recorded yet</p>';
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #666;">No sales data available</td></tr>';
+                return;
+            }
+            
+            const totalRevenue = salesData.reduce((sum, sale) => sum + sale.total_amount, 0);
+            const totalSavings = salesData.reduce((sum, sale) => sum + sale.total_savings, 0);
+            
+            summary.innerHTML = `
+                <h3>Sales Summary</h3>
+                <div style="display: flex; justify-content: space-around; margin: 20px 0;">
+                    <div><strong>Total Sales:</strong> ${salesData.length}</div>
+                    <div><strong>Total Revenue:</strong> Rs ${totalRevenue.toFixed(2)}</div>
+                    <div><strong>Total Savings:</strong> Rs ${totalSavings.toFixed(2)}</div>
+                </div>
+            `;
+            
+            tableBody.innerHTML = salesData.map(sale => `
+                <tr>
+                    <td>#${sale.id}</td>
+                    <td>${sale.customer_name}</td>
+                    <td>${new Date(sale.sale_date).toLocaleString()}</td>
+                    <td>${sale.items_count}</td>
+                    <td>Rs ${sale.total_amount.toFixed(2)}</td>
+                    <td>Rs ${sale.total_savings.toFixed(2)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Show alert messages
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            document.querySelector('.container').insertBefore(alertDiv, document.querySelector('.container').firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // Initialize the application when the page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
