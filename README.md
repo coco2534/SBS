@@ -14,17 +14,6 @@ A comprehensive billing and inventory management system with dynamic pricing bas
 - **Real-time Dashboard**: View sales statistics and inventory status
 - **Responsive UI**: Modern React-based frontend with Bootstrap
 
-## Recent Bug Fixes
-
-The following issues have been resolved:
-
-1. **Fixed EmailStr import** in `backend/schemas.py`
-2. **Removed unused pandas import** from `backend/services.py`
-3. **Fixed Docker configuration** for proper frontend building
-4. **Removed problematic static file serving** from main.py
-5. **Fixed start.bat script** to use correct paths
-6. **Added proper error handling** in setup.py
-7. **Fixed docker-compose.yml** context paths
 
 ## Quick Start
 
