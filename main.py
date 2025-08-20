@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Depends, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, ForeignKey, Text
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base  # Fixed: Updated import
 from sqlalchemy.orm import sessionmaker, Session, relationship
 from pydantic import BaseModel
 from datetime import datetime, timedelta
@@ -12,7 +12,7 @@ import hashlib
 SQLALCHEMY_DATABASE_URL = "sqlite:///./smart_billing.db"
 engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-Base = declarative_base()
+Base = declarative_base()  # Fixed: Using updated import
 
 # Database Models
 class Product(Base):
@@ -116,13 +116,13 @@ class SalesResponse(BaseModel):
 # FastAPI app
 app = FastAPI(title="Smart Billing System", version="1.0.0")
 
-# CORS middleware
+# CORS middleware - More permissive for dev container
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:8080", "http://127.0.0.1:8080"],  # Allow both frontend and backend origins
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE"],  # Specify allowed methods
-    allow_headers=["Content-Type", "Authorization"],  # Specify allowed headers
+    allow_origins=["*"],  # Allow all origins
+    allow_credentials=False,  # Set to False for wildcard origins
+    allow_methods=["*"],  # Allow all methods
+    allow_headers=["*"],  # Allow all headers
 )
 
 # Database dependency
@@ -218,7 +218,11 @@ def calculate_dynamic_discount(product: Product) -> float:
 # API Routes
 @app.get("/")
 async def serve_index():
-    return {"message": "Smart Billing System API", "docs": "/docs"}
+    return {"message": "Smart Billing System API", "docs": "/docs", "status": "running"}
+
+@app.get("/favicon.ico")
+async def favicon():
+    return {"message": "No favicon"}
 
 @app.post("/api/login")
 async def login(login_data: LoginRequest, db: Session = Depends(get_db)):
@@ -424,8 +428,13 @@ async def get_sales(db: Session = Depends(get_db)):
 # Initialize database on startup
 @app.on_event("startup")
 async def startup_event():
-    init_db()
+    try:
+        init_db()
+        print("✅ Database initialized successfully")
+    except Exception as e:
+        print(f"❌ Error initializing database: {e}")
 
 if __name__ == "__main__":
     import uvicorn
+    print("🚀 Starting Smart Billing System...")
     uvicorn.run(app, host="0.0.0.0", port=8000)

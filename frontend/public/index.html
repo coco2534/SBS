@@ -584,9 +584,71 @@
         let products = [];
         let cart = [];
 
-        // API Base URL
-        const API_BASE = 'http://localhost:8080';
+        // Resolve backend base dynamically to handle:
+        // - Local: http://localhost:3000 -> http://localhost:8000
+        // - Codespaces/containers: https://<id>-3000.app.github.dev -> https://<id>-8000.app.github.dev
+        // - Static servers (8080) -> 8000 on same host
+        function resolveBackendBase() {
+            const { protocol, hostname, host, origin } = window.location;
+
+            // Use CRA dev proxy (no CORS, no cross-origin) on React dev server or Codespaces
+            if (host.includes(':3000') || host.includes('-3000')) {
+                return ''; // fetch('/api/...') will be proxied to http://localhost:8000 by CRA
+            }
+
+            // Static file server (e.g., python -m http.server on 8080) → call backend on 8000 on same host
+            if (host.includes(':8080')) {
+                return `${protocol}//${hostname}:8000`;
+            }
+
+            // Fallback: same origin (e.g., reverse proxy)
+            return origin;
+        }
+
+        const API_BASE = resolveBackendBase();
+        console.log('Resolved API_BASE:', API_BASE);
+
+        // API Base URL - Make sure this matches your backend
+        // const API_BASE = 'http://localhost:8000';
         
+        // Test API connection on page load
+        async function testAPIConnection() {
+            try {
+                console.log('Testing API connection to:', `${API_BASE}/`);
+                const response = await fetch(`${API_BASE}/`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('✅ API connection successful:', data);
+                    document.getElementById('apiStatus').textContent = `API Status: Connected (${data.message})`;
+                    return true;
+                } else {
+                    console.error('❌ API response error:', response.status, response.statusText);
+                    document.getElementById('apiStatus').textContent = `API Status: Error ${response.status} - ${response.statusText}`;
+                    return false;
+                }
+            } catch (error) {
+                console.error('❌ API connection failed:', error);
+                document.getElementById('apiStatus').textContent = `API Status: Connection Failed ❌ - ${error.name}: ${error.message}`;
+                
+                let helpMessage = '⚠️ Backend connection failed. ';
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    helpMessage += 'Make sure your FastAPI server is running on port 8000. Run: uvicorn main:app --host 0.0.0.0 --port 8000 --reload';
+                } else {
+                    helpMessage += 'Check console for details.';
+                }
+                
+                showAlert(helpMessage, 'error');
+                return false;
+            }
+        }
+
         // Initialize products array
         window.addEventListener('DOMContentLoaded', () => {
             console.log('DOM loaded, initializing app...');
@@ -620,7 +682,7 @@
             document.getElementById('logoutBtn').addEventListener('click', logout);
         }
 
-        // Login function
+        // Enhanced login function with better error handling
         async function login(role) {
             const username = role === 'admin' ? 
                 document.getElementById('adminUsername').value : 
@@ -630,45 +692,77 @@
                 document.getElementById('adminPassword').value : 
                 document.getElementById('publicPassword').value;
 
+            if (!username || !password) {
+                showAlert('Please enter both username and password', 'error');
+                return;
+            }
+
             try {
+                console.log(`🔐 Attempting login at: ${API_BASE}/api/login`);
                 const response = await fetch(`${API_BASE}/api/login`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                     },
                     body: JSON.stringify({ username, password })
                 });
 
+                console.log(`📨 Response status: ${response.status} ${response.statusText}`);
+                console.log(`📨 Response headers:`, [...response.headers.entries()]);
+                
                 if (response.ok) {
                     const data = await response.json();
+                    console.log(`✅ Login response data:`, data);
                     currentUser = data;
-                    console.log('Login successful, user:', currentUser);
                     
                     document.getElementById('loginSection').style.display = 'none';
                     document.getElementById('mainContent').style.display = 'block';
                     document.getElementById('logoutBtn').classList.remove('hidden');
                     
                     if (data.role === 'admin') {
-                        console.log('Admin user detected, showing admin features');
+                        console.log('👨‍💼 Admin user detected, showing admin features');
                         document.querySelectorAll('.admin-only').forEach(el => {
                             el.classList.remove('hidden');
                         });
                         await loadSalesData();
                     }
                     
-                    console.log('Calling loadProducts after successful login');
+                    console.log('📊 Loading products after successful login');
                     await loadProducts();
-                    showAlert('Login successful!', 'success');
-                    
-                    // Force switch to products tab to ensure visibility
-                    console.log('Forcing switch to products tab');
+                    showAlert(`✅ Welcome ${data.username}!`, 'success');
                     switchTab('products');
+                    document.getElementById('apiStatus').textContent = `API Status: Logged in as ${data.username}`;
                 } else {
-                    showAlert('Invalid credentials!', 'error');
+                    const errorText = await response.text();
+                    console.error(`❌ Login failed:`, response.status, errorText);
+                    let errorMessage = 'Invalid credentials!';
+                    
+                    try {
+                        const errorData = JSON.parse(errorText);
+                        errorMessage = errorData.detail || errorMessage;
+                    } catch (e) {
+                        // If response is not JSON, use the text
+                        errorMessage = errorText || errorMessage;
+                    }
+                    
+                    showAlert(`❌ ${errorMessage}`, 'error');
+                    document.getElementById('apiStatus').textContent = `API Status: Login Failed (${response.status})`;
                 }
             } catch (error) {
-                showAlert('Login failed. Please try again.', 'error');
-                console.error('Login error:', error);
+                console.error('❌ Login request failed:', error);
+                let errorMessage = 'Connection failed. ';
+                
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    errorMessage += 'Cannot reach backend server. Make sure it\'s running on port 8000.';
+                } else if (error.name === 'NetworkError') {
+                    errorMessage += 'Network error. Check your connection.';
+                } else {
+                    errorMessage += error.message;
+                }
+                
+                showAlert(errorMessage, 'error');
+                document.getElementById('apiStatus').textContent = `API Status: Connection Failed - ${error.name}`;
             }
         }
 
@@ -720,12 +814,11 @@
             }
         }
 
-        // Load products from API
+        // Load products from API - FIXED: Better error handling
         async function loadProducts() {
             try {
                 console.log('Fetching products from:', `${API_BASE}/api/products`);
                 document.getElementById('apiStatus').textContent = 'API Status: Connecting...';
-                
                 const response = await fetch(`${API_BASE}/api/products`);
                 console.log('Response status:', response.status);
                 document.getElementById('apiStatus').textContent = `API Status: ${response.status} ${response.statusText}`;
@@ -755,7 +848,7 @@
             } catch (error) {
                 console.error('Error loading products:', error);
                 document.getElementById('apiStatus').textContent = `API Status: Error - ${error.message}`;
-                showAlert('Failed to load products', 'error');
+                showAlert('Failed to load products. Make sure the backend server is running.', 'error');
                 // Initialize empty products array on error
                 products = [];
                 renderProducts();
@@ -1193,7 +1286,29 @@
         }
 
         // Initialize the application when the page loads
-        document.addEventListener('DOMContentLoaded', init);
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 DOM fully loaded, initializing application...');
+            setupEventListeners();
+            
+            // Test API connection first
+            const apiConnected = await testAPIConnection();
+            
+            if (!apiConnected) {
+                showAlert('⚠️ Backend server not responding. Please start the FastAPI server on port 8000.', 'error');
+            }
+            
+            // Show login by default
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('mainContent').style.display = 'none';
+            
+            // Pre-fill login forms for testing
+            document.getElementById('adminUsername').value = 'admin';
+            document.getElementById('adminPassword').value = 'admin123';
+            document.getElementById('publicUsername').value = 'public';
+            document.getElementById('publicPassword').value = 'public123';
+            
+            console.log('✅ Application initialized. Ready to use!');
+        });
     </script>
 </body>
 </html>
