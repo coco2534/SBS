@@ -1,0 +1,271 @@
+===============================================================================
+            SMART BILLING SYSTEM - WINDOWS SETUP GUIDE
+===============================================================================
+
+🚀 Complete step-by-step guide to run the Smart Billing System on Windows
+
+===============================================================================
+PREREQUISITES
+===============================================================================
+
+Before starting, ensure you have installed:
+
+1. Python 3.12+ 
+   - Download from: https://www.python.org/downloads/
+   - ✅ IMPORTANT: Check "Add Python to PATH" during installation
+
+2. Node.js 18+ and npm
+   - Download from: https://nodejs.org/en/download/
+   - This will automatically install npm
+
+3. Git (optional, for cloning)
+   - Download from: https://git-scm.com/download/win
+
+===============================================================================
+STEP 1: GET THE PROJECT FILES
+===============================================================================
+
+Option A: Clone from GitHub (if you have Git)
+----------------------------------------------
+1. Open Command Prompt or PowerShell
+2. Navigate to desired directory:
+   cd C:\Users\YourUsername\Documents
+
+3. Clone the repository:
+   git clone https://github.com/YOUR_USERNAME/smart-billing-system.git
+   cd smart-billing-system
+
+Option B: Download ZIP file
+---------------------------
+1. Go to your GitHub repository
+2. Click "Code" → "Download ZIP"
+3. Extract to desired location (e.g., C:\Users\YourUsername\Documents\smart-billing-system)
+4. Open Command Prompt and navigate to the extracted folder:
+   cd C:\Users\YourUsername\Documents\smart-billing-system
+
+===============================================================================
+STEP 2: BACKEND SETUP (Python/FastAPI)
+===============================================================================
+
+1. Open Command Prompt in the project directory
+   - Press Win + R, type "cmd", press Enter
+   - Navigate to your project: cd C:\path\to\smart-billing-system
+
+2. Create Python Virtual Environment
+   python -m venv venv
+
+3. Activate the Virtual Environment
+   venv\Scripts\activate
+   
+   ✅ You should see "(venv)" at the beginning of your command prompt
+
+4. Upgrade pip (recommended)
+   python -m pip install --upgrade pip
+
+5. Install Python Dependencies
+   pip install -r requirements.txt
+
+   ⏳ This will take 2-3 minutes to install all packages
+
+6. Setup Database and Sample Data
+   python setup.py
+
+   ✅ You should see:
+   - Database tables created
+   - Sample users created (admin/admin123, public/public123)
+   - Sample products created
+
+7. Start the Backend Server
+   python start_backend.py
+
+   ✅ You should see:
+   - "Uvicorn running on http://0.0.0.0:8000"
+   - "Application startup complete"
+
+   🌐 Backend API is now running at: http://localhost:8000
+
+===============================================================================
+STEP 3: FRONTEND SETUP (React)
+===============================================================================
+
+1. Open a NEW Command Prompt window (keep the backend running)
+   - Press Win + R, type "cmd", press Enter
+   - Navigate to project: cd C:\path\to\smart-billing-system
+
+2. Navigate to Frontend Directory
+   cd frontend
+
+3. Install Node.js Dependencies
+   npm install
+
+   ⏳ This will take 3-5 minutes to install all packages
+
+4. Start the Frontend Development Server
+   npm start
+
+   ✅ You should see:
+   - "webpack compiled successfully"
+   - Browser automatically opens http://localhost:3000
+
+   🌐 Frontend application is now running at: http://localhost:3000
+
+===============================================================================
+STEP 4: VERIFY EVERYTHING IS WORKING
+===============================================================================
+
+1. Check Backend API
+   - Open browser: http://localhost:8000
+   - You should see: {"message":"Smart Billing System API..."}
+   - Check API docs: http://localhost:8000/docs
+
+2. Check Frontend Application
+   - Browser should auto-open: http://localhost:3000
+   - You should see the Smart Billing System interface
+   - Products should be visible even without login
+
+3. Test Login
+   - Admin Login: admin / admin123
+   - Public Login: public / public123
+
+===============================================================================
+DAILY USAGE - HOW TO START THE APPLICATION
+===============================================================================
+
+Every time you want to use the application:
+
+1. Start Backend (Terminal 1)
+   cd C:\path\to\smart-billing-system
+   venv\Scripts\activate
+   python start_backend.py
+
+2. Start Frontend (Terminal 2 - New Window)
+   cd C:\path\to\smart-billing-system\frontend
+   npm start
+
+3. Open Browser
+   http://localhost:3000
+
+===============================================================================
+TROUBLESHOOTING COMMON ISSUES
+===============================================================================
+
+Problem: "python is not recognized as an internal or external command"
+Solution: 
+- Reinstall Python with "Add Python to PATH" checked
+- OR manually add Python to PATH environment variable
+
+Problem: "npm is not recognized as an internal or external command"
+Solution: 
+- Reinstall Node.js from https://nodejs.org/
+- Restart Command Prompt after installation
+
+Problem: Backend fails to start
+Solution:
+- Make sure virtual environment is activated: venv\Scripts\activate
+- Reinstall dependencies: pip install -r requirements.txt
+- Check if port 8000 is free: netstat -an | findstr :8000
+
+Problem: Frontend shows connection errors
+Solution:
+- Make sure backend is running on http://localhost:8000
+- Check if port 3000 is free: netstat -an | findstr :3000
+- Clear browser cache and refresh
+
+Problem: Database issues
+Solution:
+- Delete existing database: del backend\smart_billing.db
+- Re-run setup: python setup.py
+
+Problem: "Module not found" errors
+Solution:
+- Activate virtual environment: venv\Scripts\activate
+- Reinstall requirements: pip install -r requirements.txt
+
+===============================================================================
+PROJECT STRUCTURE
+===============================================================================
+
+smart-billing-system/
+├── backend/                    # Python FastAPI backend
+│   ├── main.py                # Main FastAPI application
+│   ├── database.py            # Database models and connection
+│   ├── auth.py                # Authentication logic
+│   ├── services.py            # Business logic
+│   ├── schemas.py             # Data validation schemas
+│   └── smart_billing.db       # SQLite database file
+├── frontend/                   # React frontend
+│   ├── src/
+│   │   ├── App.js             # Main React component
+│   │   ├── App.css            # Styling
+│   │   └── index.js           # Entry point
+│   ├── public/
+│   │   └── index.html         # HTML template
+│   ├── package.json           # Node.js dependencies
+│   └── node_modules/          # Installed packages (auto-generated)
+├── venv/                       # Python virtual environment (auto-generated)
+├── requirements.txt            # Python dependencies
+├── setup.py                   # Database initialization script
+├── start_backend.py           # Backend startup script
+└── WINDOWS_SETUP_GUIDE.txt    # This guide
+
+===============================================================================
+FEATURES OF THE SMART BILLING SYSTEM
+===============================================================================
+
+✅ User Authentication (Admin & Public roles)
+✅ Product Management with Dynamic Pricing
+✅ Shopping Cart functionality
+✅ Inventory Management
+✅ Sales Reporting and Analytics
+✅ Real-time discount calculations
+✅ Responsive web design
+✅ RESTful API with automatic documentation
+
+Admin Features (login as admin/admin123):
+- Add/Edit/Delete products
+- View sales reports and analytics
+- Manage inventory levels
+- View customer purchase history
+
+Public Features (login as public/public123):
+- Browse products with real-time pricing
+- Add items to shopping cart
+- Complete purchases
+- View product details and discounts
+
+===============================================================================
+DEPLOYMENT NOTES
+===============================================================================
+
+For Production Deployment:
+1. Build React app: cd frontend && npm run build
+2. Use production WSGI server like Gunicorn
+3. Configure environment variables for security
+4. Use PostgreSQL or MySQL instead of SQLite
+5. Set up reverse proxy with Nginx or Apache
+
+===============================================================================
+SUPPORT AND DOCUMENTATION
+===============================================================================
+
+- API Documentation: http://localhost:8000/docs (when backend is running)
+- GitHub Repository: [Your Repository URL]
+- Issues/Bug Reports: [Your Repository URL]/issues
+
+For additional help:
+- Check the browser console (F12) for error messages
+- Check the backend terminal for error logs
+- Ensure both frontend and backend are running simultaneously
+
+===============================================================================
+LICENSE
+===============================================================================
+
+This project is open source and available under the MIT License.
+
+===============================================================================
+                            Happy Coding! 🚀
+===============================================================================
+
+Last Updated: [Current Date]
+Version: 1.0.0

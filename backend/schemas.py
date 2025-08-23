@@ -1,7 +1,7 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from pydantic.networks import EmailStr
 from typing import List, Optional
-from datetime import datetime
+from datetime import datetime, date, timedelta
 
 # User schemas
 class UserBase(BaseModel):
@@ -52,15 +52,27 @@ class ProductUpdate(BaseModel):
     price: Optional[float] = None
     perishability: Optional[int] = None
 
-class Product(ProductBase):
-    id: int
-    expiry_date: datetime
-    dynamic_discount: float
-    created_at: datetime
-    updated_at: datetime
+class Product(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     
-    class Config:
-        from_attributes = True
+    id: int
+    name: str
+    quantity: int
+    price: float
+    manufacturing_date: str  # This will be automatically converted from datetime
+    expiry_date: str        # This will be automatically converted from datetime
+    days_to_expiry: int
+    perishability: int
+    dynamic_discount: float = 0.0
+    
+    @classmethod
+    def model_validate(cls, obj):
+        # Convert datetime objects to ISO format strings
+        if hasattr(obj, 'manufacturing_date') and isinstance(obj.manufacturing_date, (datetime, date)):
+            obj.manufacturing_date = obj.manufacturing_date.isoformat()
+        if hasattr(obj, 'expiry_date') and isinstance(obj.expiry_date, (datetime, date)):
+            obj.expiry_date = obj.expiry_date.isoformat()
+        return super().model_validate(obj)
 
 # Cart schemas
 class CartItem(BaseModel):

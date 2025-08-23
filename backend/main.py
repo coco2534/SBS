@@ -23,14 +23,73 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# CORS middleware
+# CORS: allow local dev and Codespaces domains
 app.add_middleware(
     CORSMiddleware,
+    allow_origin_regex=r"^https://.*\.github\.dev$",
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Optional: simple root to avoid 404 on "/"
+@app.get("/")
+def root():
+    return {"message": "Smart Billing System API. See /docs and /api/health."}
+
+# Health check used by the frontend
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+# Debug endpoint to check users and authentication
+@app.get("/api/debug/users")
+def debug_users(db: Session = Depends(get_db)):
+    import os
+    from database import DATABASE_URL
+    
+    users = db.query(User).all()
+    result = []
+    for user in users:
+        result.append({
+            "username": user.username,
+            "email": user.email,
+            "role": user.role,
+            "has_password": bool(user.hashed_password)
+        })
+    
+    return {
+        "database_url": DATABASE_URL if 'DATABASE_URL' in globals() else "not found",
+        "current_dir": os.getcwd(),
+        "db_file_exists": os.path.exists("backend/smart_billing.db"),
+        "root_db_exists": os.path.exists("smart_billing.db"),
+        "user_count": len(users),
+        "users": result
+    }
+
+@app.post("/api/debug/test-auth")
+def debug_auth(username: str, password: str, db: Session = Depends(get_db)):
+    from auth import authenticate_user, verify_password
+    
+    # Check if user exists
+    user = db.query(User).filter(User.username == username).first()
+    if not user:
+        return {"error": "User not found", "username": username}
+    
+    # Test password verification
+    password_valid = verify_password(password, user.hashed_password)
+    
+    # Test authenticate_user function
+    auth_result = authenticate_user(db, username, password)
+    
+    return {
+        "user_exists": True,
+        "username": user.username,
+        "password_valid": password_valid,
+        "auth_result": bool(auth_result),
+        "stored_hash": user.hashed_password[:20] + "..." if user.hashed_password else None
+    }
 
 # Create database tables on startup
 @app.on_event("startup")
@@ -38,7 +97,7 @@ async def startup_event():
     create_tables()
 
 # Authentication endpoints
-@app.post("/token", response_model=Token)
+@app.post("/api/login", response_model=Token)
 async def login_for_access_token(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
@@ -56,7 +115,15 @@ async def login_for_access_token(
     )
     return {"access_token": access_token, "token_type": "bearer"}
 
-@app.post("/register", response_model=UserSchema)
+# Keep the original /token endpoint for compatibility
+@app.post("/token", response_model=Token)
+async def login_for_access_token_compat(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db)
+):
+    return await login_for_access_token(form_data, db)
+
+@app.post("/api/register", response_model=UserSchema)
 async def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
     # Check if user already exists
     existing_user = db.query(User).filter(User.username == user_data.username).first()
@@ -80,7 +147,7 @@ async def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
     db.refresh(db_user)
     return db_user
 
-@app.get("/users/me", response_model=UserSchema)
+@app.get("/api/users/me", response_model=UserSchema)
 async def read_users_me(current_user: User = Depends(get_current_user)):
     return current_user
 
@@ -93,8 +160,41 @@ async def get_products(
 ):
     return ProductService.get_products(db, skip=skip, limit=limit)
 
+# Add API prefix version for frontend consistency - NO AUTHENTICATION REQUIRED
+@app.get("/api/products")
+async def get_products_api(
+    skip: int = 0, 
+    limit: int = 100, 
+    db: Session = Depends(get_db)
+):
+    products = ProductService.get_products(db, skip=skip, limit=limit)
+    result = []
+    
+    for product in products:
+        product_dict = {
+            "id": product.id,
+            "name": product.name,
+            "quantity": product.quantity,
+            "price": float(product.price),
+            "manufacturing_date": product.manufacturing_date.isoformat() if hasattr(product, 'manufacturing_date') and product.manufacturing_date else "",
+            "expiry_date": product.expiry_date.isoformat() if hasattr(product, 'expiry_date') and product.expiry_date else "",
+            "days_to_expiry": product.days_to_expiry if hasattr(product, 'days_to_expiry') else 0,
+            "perishability": product.perishability if hasattr(product, 'perishability') else 0,
+            "dynamic_discount": product.dynamic_discount if hasattr(product, 'dynamic_discount') else 0
+        }
+        result.append(product_dict)
+    
+    return result
+
 @app.get("/products/{product_id}", response_model=Product)
 async def get_product(product_id: int, db: Session = Depends(get_db)):
+    product = ProductService.get_product(db, product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product
+
+@app.get("/api/products/{product_id}", response_model=Product)
+async def get_product_api(product_id: int, db: Session = Depends(get_db)):
     product = ProductService.get_product(db, product_id)
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -139,6 +239,18 @@ async def delete_product(
 # Sale endpoints
 @app.post("/sales", response_model=SaleResponse)
 async def create_sale(
+    sale_data: SaleCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    try:
+        return SaleService.create_sale(db, sale_data)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+# Add API prefix version for frontend
+@app.post("/api/sales", response_model=SaleResponse)
+async def create_sale_api(
     sale_data: SaleCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
@@ -215,6 +327,35 @@ async def calculate_cart_items(
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "message": "Smart Billing System API is running"}
+
+# Debug endpoint for products
+@app.get("/api/debug/products")
+async def debug_products(db: Session = Depends(get_db)):
+    try:
+        from database import Product as DBProduct
+        products = db.query(DBProduct).all()
+        result = []
+        for product in products:
+            try:
+                # Try to serialize each product individually
+                product_dict = {
+                    "id": product.id,
+                    "name": product.name,
+                    "quantity": product.quantity,
+                    "price": float(product.price),
+                    "manufacturing_date": product.manufacturing_date.isoformat() if hasattr(product, 'manufacturing_date') and product.manufacturing_date else None,
+                    "expiry_date": product.expiry_date.isoformat() if hasattr(product, 'expiry_date') and product.expiry_date else None,
+                    "days_to_expiry": product.days_to_expiry if hasattr(product, 'days_to_expiry') else None,
+                    "perishability": product.perishability if hasattr(product, 'perishability') else None,
+                    "dynamic_discount": product.dynamic_discount if hasattr(product, 'dynamic_discount') else 0
+                }
+                result.append(product_dict)
+            except Exception as e:
+                result.append({"error": f"Product {product.id}: {str(e)}"})
+        
+        return {"total": len(result), "products": result}
+    except Exception as e:
+        return {"error": str(e)}
 
 if __name__ == "__main__":
     import uvicorn
