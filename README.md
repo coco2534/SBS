@@ -75,21 +75,23 @@ Once the backend is running, visit:
 ## Project Structure
 
 ```
-smart-billing-inventory/
-├── backend/                 # FastAPI backend
-│   ├── main.py             # Main API application
-│   ├── database.py         # Database models and setup
-│   ├── schemas.py          # Pydantic schemas
+smart-billing-system/
+├── backend/
+│   ├── main.py              # FastAPI application
+│   ├── database.py          # Database models
+│   ├── schemas.py           # Pydantic models
 │   ├── auth.py             # Authentication logic
-│   └── services.py         # Business logic services
-├── src/                    # React frontend
-│   ├── components/         # React components
-│   ├── context/           # React context providers
-│   └── App.js             # Main React app
-├── docker-compose.yml      # Docker configuration
+│   ├── services.py         # Business logic
+│   └── smart_billing.db    # SQLite database
+├── frontend/
+│   ├── src/
+│   │   ├── App.js          # Main React component
+│   │   ├── App.css         # Styles
+│   │   └── index.js        # Entry point
+│   ├── public/
+│   └── package.json        # Dependencies
 ├── requirements.txt        # Python dependencies
-├── package.json           # Node.js dependencies
-└── setup.py              # Database initialization
+└── setup.py               # Database initialization
 ```
 
 ## Dynamic Pricing Algorithm
