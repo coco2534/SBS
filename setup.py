@@ -71,7 +71,7 @@ def create_sample_products():
                 "name": "Fresh Milk",
                 "quantity": 50,
                 "price": 60.0,
-                "manufacturing_date": datetime.now() - timedelta(days=2),
+                "manufacturing_date": (datetime.now() - timedelta(days=2)).strftime("%Y-%m-%d"),
                 "days_to_expiry": 5,
                 "perishability": 8
             },
@@ -79,7 +79,7 @@ def create_sample_products():
                 "name": "Organic Eggs",
                 "quantity": 100,
                 "price": 120.0,
-                "manufacturing_date": datetime.now() - timedelta(days=1),
+                "manufacturing_date": (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d"),
                 "days_to_expiry": 10,
                 "perishability": 7
             },
@@ -87,7 +87,7 @@ def create_sample_products():
                 "name": "Whole Wheat Bread",
                 "quantity": 30,
                 "price": 45.0,
-                "manufacturing_date": datetime.now() - timedelta(days=3),
+                "manufacturing_date": (datetime.now() - timedelta(days=3)).strftime("%Y-%m-%d"),
                 "days_to_expiry": 3,
                 "perishability": 9
             },
@@ -95,7 +95,7 @@ def create_sample_products():
                 "name": "Fresh Tomatoes",
                 "quantity": 75,
                 "price": 80.0,
-                "manufacturing_date": datetime.now() - timedelta(days=1),
+                "manufacturing_date": (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d"),
                 "days_to_expiry": 7,
                 "perishability": 6
             },
@@ -103,7 +103,7 @@ def create_sample_products():
                 "name": "Organic Bananas",
                 "quantity": 60,
                 "price": 90.0,
-                "manufacturing_date": datetime.now(),
+                "manufacturing_date": datetime.now().strftime("%Y-%m-%d"),
                 "days_to_expiry": 5,
                 "perishability": 5
             }

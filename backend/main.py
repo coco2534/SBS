@@ -5,16 +5,16 @@ from sqlalchemy.orm import Session
 from datetime import timedelta
 from typing import List
 
-from database import get_db, create_tables, User
-from schemas import (
+from backend.database import get_db, create_tables, User
+from backend.schemas import (
     UserCreate, User as UserSchema, Token, ProductCreate, ProductUpdate, 
     Product, SaleCreate, SaleResponse, DashboardStats, CartItemResponse
 )
-from auth import (
+from backend.auth import (
     authenticate_user, create_access_token, get_current_user, 
     get_password_hash, require_admin, ACCESS_TOKEN_EXPIRE_MINUTES
 )
-from services import ProductService, SaleService, DashboardService
+from backend.services import ProductService, SaleService, DashboardService
 
 # Create FastAPI app
 app = FastAPI(
@@ -26,8 +26,8 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-    allow_credentials=True,
+    allow_origins=["*"],  # Allow all origins for web deployment
+    allow_credentials=False,  # Set to False when using wildcard origins
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -210,6 +210,17 @@ async def calculate_cart_items(
         ))
     
     return calculated_items
+
+# Root endpoint
+@app.get("/")
+async def read_root():
+    return {
+        "message": "Smart Billing System API", 
+        "version": "1.0.0",
+        "docs": "/docs",
+        "health": "/health",
+        "status": "running"
+    }
 
 # Health check endpoint
 @app.get("/health")

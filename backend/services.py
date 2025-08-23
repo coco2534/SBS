@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
-from database import Product, Sale, SaleItem, User
-from schemas import ProductCreate, ProductUpdate, SaleCreate
+from .database import Product, Sale, SaleItem, User
+from .schemas import ProductCreate, ProductUpdate, SaleCreate
 from typing import List, Optional
 
 class DynamicPricingService:

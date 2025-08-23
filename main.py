@@ -224,6 +224,10 @@ async def serve_index():
 async def favicon():
     return {"message": "No favicon"}
 
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy", "message": "Smart Billing System API is running"}
+
 @app.post("/api/login")
 async def login(login_data: LoginRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(
