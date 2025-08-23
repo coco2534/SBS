@@ -15,6 +15,38 @@ A comprehensive billing and inventory management system with dynamic pricing bas
 - **Responsive UI**: Modern React-based frontend with Bootstrap
 
 
+## 🌐 Web Deployment - Quick Start
+
+The Smart Billing System is now ready to run as a web application! 
+
+### One-Click Deployment
+```bash
+chmod +x deploy.sh
+./deploy.sh
+```
+
+### Manual Docker Deployment
+```bash
+# React frontend (recommended)
+docker compose up --build
+
+# HTML frontend (lightweight)
+docker compose --profile html-only up --build
+```
+
+### Access Your Web Application
+- **Frontend**: http://localhost or http://localhost:8080
+- **Backend API**: http://localhost:8000
+- **API Documentation**: http://localhost:8000/docs
+
+### Default Login Credentials
+- **Admin**: username=`admin`, password=`admin123`
+- **Public**: username=`public`, password=`public123`
+
+📖 **Detailed deployment guide**: See [DEPLOYMENT.md](DEPLOYMENT.md)
+
+---
+
 ## Quick Start
 
 ### Prerequisites
